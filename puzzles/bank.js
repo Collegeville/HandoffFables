@@ -38,7 +38,7 @@ window.HANDOFFFABLES_BANK = {
     },
     {
      "id": "right",
-     "text": "Charges 25 cents for each day a book is late, skips days the library was closed, and stops at $5 for that book.",
+     "text": "Treats books as due 14 days after checkout, then charges 25 cents for each day a book is late, skips days the library was closed, and stops at $5 for that book.",
      "right": true
     }
    ],
@@ -102,7 +102,7 @@ window.HANDOFFFABLES_BANK = {
     "closed",
     "cap"
    ],
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "hf-d-0001b",
@@ -2340,7 +2340,7 @@ window.HANDOFFFABLES_BANK = {
     },
     {
      "id": "right",
-     "text": "Charges 25 cents for each day a book is late, skips days the library was closed, and stops at $5 for that book.",
+     "text": "Treats books as due 14 days after checkout, then charges 25 cents for each day a book is late, skips days the library was closed, and stops at $5 for that book.",
      "right": true
     }
    ],
@@ -2404,7 +2404,7 @@ window.HANDOFFFABLES_BANK = {
     "closed",
     "cap"
    ],
-   "puzzleVersion": 1
+   "puzzleVersion": 2
   },
   {
    "id": "hf-u-0002",

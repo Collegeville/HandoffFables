@@ -9,7 +9,7 @@ spec:
   behaviors:
     - id: right
       right: true
-      text: Charges 25 cents for each day a book is late, skips days the library was closed, and stops at $5 for that book.
+      text: Treats books as due 14 days after checkout, then charges 25 cents for each day a book is late, skips days the library was closed, and stops at $5 for that book.
     - id: closed
       text: Charges 25 cents for every day a book is late, closed days included, and stops at $5 a book.
     - id: visit
