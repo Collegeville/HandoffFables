@@ -97,6 +97,9 @@ test('Spec checks: clause kinds, a vague and an over-strict clause, and every wr
   c = fresh();
   day(c, 'library-admin').spec.clauses.find((x) => x.id === 'cap').rejects = ['ghost'];
   assert.ok(checkContent(c).some((e) => /unknown behavior "ghost"/.test(e)));
+  c = fresh();
+  day(c, 'library-admin').spec.clauses.find((x) => x.id === 'due').text = 'Books are due 21 days after checkout; fees start only after that.';
+  assert.ok(checkContent(c).some((e) => /"due" says 21, which the client never gave/.test(e)));
 });
 
 // ---------------------------------------------------------------- Chunk

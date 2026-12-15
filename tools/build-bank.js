@@ -148,6 +148,11 @@ function checkDay(day, content) {
   for (const c of s.clauses ?? []) {
     if (!Array.isArray(c.rejects)) { fail(`Spec: clause "${c.id}" needs a rejects list`); continue; }
     for (const r of c.rejects) if (!behaviorIds.has(r)) fail(`Spec: clause "${c.id}" rejects unknown behavior "${r}"`);
+    // A useful clause may only state numbers the client gave: in the request or the right behavior (issue #3).
+    if (c.kind === 'useful' && right.length === 1) {
+      const given = `${day.request} ${right[0].text}`;
+      for (const n of String(c.text).match(/\$?\d+(?:\.\d+)?/g) ?? []) if (!given.includes(n)) fail(`Spec: clause "${c.id}" says ${n}, which the client never gave (not in the request or the right behavior)`);
+    }
     const kind = !c.rejects.length ? 'vague' : right[0] && c.rejects.includes(right[0].id) ? 'over' : 'useful';
     if (c.kind !== kind) fail(`Spec: clause "${c.id}" is marked ${c.kind} but is ${kind} (it rejects ${c.rejects.length ? c.rejects.join(', ') : 'nothing'})`);
     if (c.kind !== 'useful' && !c.note) fail(`Spec: ${c.kind} clause "${c.id}" needs a note saying why`);
