@@ -1,0 +1,100 @@
+/* HandoffFables: the three rounds, phone first (each fits a 360px-wide screen, and every target is
+   at least 44px tall). Colors come from FablesCore's shared variables, so light and dark both work. */
+
+/* The core's buttons in the puzzle area (Next: part b, See your results), at least 44px tall. */
+.fables-main .fables-button { min-height: 44px; }
+
+/* The Lab set has 21 parts: keep their buttons on one row that scrolls sideways, 44px tall. */
+.fables-steps { overflow-x: auto; scrollbar-width: thin; padding: 2px 2px 4px; }
+.fables-steps li { flex: none; }
+.fables-step { min-height: 44px; }
+
+.hf-brief { margin: 0 0 8px; padding: 8px 12px; border-left: 4px solid var(--accent); border-radius: 6px; background: var(--surface); font-size: 0.92rem; line-height: 1.4; }
+.hf-brief p { margin: 0 0 3px; }
+.hf-brief p:last-child { margin: 0; }
+.hf-meta { color: var(--muted); font-size: 0.82rem; }
+.hf-round { padding: 0 6px; border-radius: 4px; background: var(--accent); color: var(--paper); font-weight: 700; }
+.hf-label { color: var(--muted); }
+.hf-request { font-style: italic; }
+.hf-ask { margin: 6px 0; font-weight: 600; line-height: 1.35; }
+.hf-sub { margin: 10px 0 4px; color: var(--muted); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.hf-hint { margin: 4px 0; color: var(--muted); font-size: 0.88rem; }
+.hf-why-size { margin: 0 0 6px; color: var(--muted); font-size: 0.85rem; }
+.hf-actions { margin: 10px 0 0; }
+.hf-check { width: 100%; min-height: 48px; font-size: 1rem; }
+.hf-check:disabled { opacity: 0.55; cursor: default; }
+
+.hf-spec { margin: 0 0 6px; font-size: 0.9rem; }
+.hf-spec summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--accent); }
+.hf-spec p { margin: 0 0 6px; line-height: 1.45; }
+
+/* Spec: behaviors with a live tick or cross, and clause toggles. */
+.hf-behaviors, .hf-clauses, .hf-versions, .hf-scenarios, .hf-results, .hf-cards { margin: 0; padding: 0; list-style: none; }
+.hf-behavior { display: flex; gap: 6px; align-items: flex-start; padding: 4px 8px; margin: 0 0 4px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.85rem; line-height: 1.3; }
+.hf-behavior.is-good { border-color: var(--good); }
+.hf-fit { flex: none; width: 1.4em; text-align: center; font-weight: 800; }
+.hf-fit.yes { color: var(--good); }
+.hf-fit.no { color: var(--lost); }
+.hf-client { display: inline-block; padding: 0 6px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.hf-client.want { color: var(--good); background: var(--good-soft); }
+.hf-client.reject { color: var(--muted); border: 1px solid var(--line); }
+.hf-clause {
+  display: flex; gap: 8px; align-items: center; width: 100%; min-height: 44px; margin: 0 0 4px; padding: 6px 10px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink);
+  font: inherit; font-size: 0.88rem; line-height: 1.25; text-align: left; cursor: pointer;
+}
+.hf-clause.on { border: 2px solid var(--accent); background: var(--surface); font-weight: 600; }
+.hf-clause:disabled { cursor: default; }
+.hf-tick { flex: none; font-size: 1.1rem; }
+.hf-kind { margin: -2px 0 6px 10px; font-size: 0.82rem; color: var(--muted); }
+.hf-kind.over { color: var(--lost); }
+
+.hf-feedback { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--miss-soft); font-size: 0.9rem; line-height: 1.4; }
+.hf-feedback p { margin: 0 0 4px; }
+.hf-feedback ul { margin: 0; padding-left: 18px; }
+.hf-after { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font-size: 0.9rem; line-height: 1.45; text-align: left; }
+.hf-after p { margin: 0 0 6px; }
+.hf-after ul, .hf-after ol { margin: 0 0 6px; padding-left: 18px; }
+.hf-review .worked strong { color: var(--good); }
+.hf-review .redundant strong { color: var(--muted); }
+
+/* Chunk: a tray of cards and four chunks; tap a card, then tap a chunk. */
+.hf-tray { margin: 0 0 6px; padding: 6px; border: 1px dashed var(--line); border-radius: 8px; }
+.hf-chunks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.hf-chunk { min-width: 0; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.hf-chunk.over { border-color: var(--lost); }
+.hf-target {
+  display: flex; justify-content: space-between; align-items: center; gap: 4px; width: 100%; min-height: 44px; padding: 4px 8px;
+  border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: 600 0.88rem/1.2 system-ui, sans-serif; cursor: pointer;
+}
+.hf-target:not(:disabled) { background: var(--good-soft); outline: 2px dashed var(--good); outline-offset: -2px; }
+.hf-target:disabled { cursor: default; opacity: 1; }
+.hf-count { color: var(--muted); font-weight: 400; font-size: 0.8rem; }
+.hf-cards { display: grid; gap: 4px; }
+.hf-tray .hf-cards { grid-template-columns: 1fr 1fr; }
+.hf-card {
+  width: 100%; min-height: 44px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: 0.85rem; line-height: 1.2; text-align: left; cursor: pointer;
+}
+.hf-card.selected { border: 2px solid var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.hf-card.broken { border-color: var(--lost); background: var(--lost-soft); }
+.hf-card:disabled { cursor: default; color: var(--ink); }
+.hf-example li, .hf-needs li { margin: 0 0 4px; }
+
+/* Eval: versions, the scenario menu, and what each pick showed. */
+.hf-version { display: flex; gap: 8px; margin: 0 0 4px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.88rem; line-height: 1.35; }
+.hf-version.caught { border-color: var(--lost); background: var(--lost-soft); }
+.hf-vid { flex: none; width: 1.6em; height: 1.6em; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--paper); font-weight: 800; }
+.hf-caught { color: var(--lost); }
+.hf-flaw { display: block; margin-top: 2px; font-style: italic; }
+.hf-sound { display: block; margin-top: 2px; color: var(--good); }
+.hf-scenario {
+  width: 100%; min-height: 44px; margin: 0 0 4px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: 0.9rem; line-height: 1.3; text-align: left; cursor: pointer;
+}
+.hf-scenario:disabled { cursor: default; opacity: 0.6; }
+.hf-results li { margin: 0 0 6px; padding: 6px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font-size: 0.88rem; }
+.hf-stext { margin: 0 0 4px; }
+.hf-row { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; }
+.hf-expect { font-weight: 700; }
+.hf-out.off { color: var(--lost); font-weight: 700; }

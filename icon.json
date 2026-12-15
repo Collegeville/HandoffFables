@@ -1,0 +1,12 @@
+{
+  "color": "#57534e",
+  "accent": "#7dd3fc",
+  "out": "icons",
+  "alt": "HandoffFables icon: a cream card passing along a sky-blue arrow to a second, paler card",
+  "symbol": [
+    { "rect": [0.14, 0.28, 0.28, 0.44], "fill": "paper" },
+    { "rect": [0.58, 0.28, 0.28, 0.44], "fill": "soft" },
+    { "rect": [0.3, 0.45, 0.26, 0.1], "fill": "accent" },
+    { "poly": [[0.54, 0.35], [0.71, 0.5], [0.54, 0.65]], "fill": "accent" }
+  ]
+}

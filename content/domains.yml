@@ -1,0 +1,37 @@
+# The everyday domains (Mike's starter spec, 2026-12-10). Each has one reference spec: every round
+# starts from it, so a weak Spec round never carries forward. The library spec is the spec's sample.
+
+- id: library
+  name: Library late fees
+  reference: >
+    Books are due 14 days after checkout. Late fees are 25 cents per day. No fee is charged for
+    days the library is closed. The fee is capped at $5 per book.
+
+- id: thermostat
+  name: Thermostat schedule
+  reference: >
+    On weekdays, heat to 68° from 6 a.m. to 10 p.m. and to 62° the rest of the time. On weekends
+    (Saturday and Sunday), heat to 68° from 8 a.m. to 11 p.m. and to 62° the rest of the time.
+    All times are local clock times, through daylight saving changes. A manual change holds until
+    the next scheduled change; then the schedule takes over again.
+
+- id: parking
+  name: Parking garage rates
+  reference: >
+    The first 60 minutes are free. After that, each started hour costs $3. No stay costs more
+    than $20, except overnight: a car still parked at 3 a.m. pays a flat $25 for the stay.
+
+- id: restaurant
+  name: Splitting a restaurant bill
+  reference: >
+    Each person pays for the dishes they ordered. A shared dish is split evenly among the people
+    who shared it. Tax is 8% and the tip is 20%, whatever the size of the party, both worked out
+    on the food before tax, and each person pays them in proportion to their food.
+
+- id: grading
+  name: Grading with a dropped quiz
+  reference: >
+    A student's course grade is the average of their quiz scores after dropping their one lowest
+    quiz, so one bad day doesn't decide a grade. A missed quiz counts as zero, and it can be the
+    one dropped. Only one quiz is dropped, even if two tie for lowest. The average is rounded to
+    the nearest whole number, with halves rounding up.

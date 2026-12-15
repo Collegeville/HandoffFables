@@ -1,0 +1,165 @@
+# Saturday: library late fees again, handed to a volunteer. Level 6: the same reference spec as
+# Monday, but a different recipient changes the behaviors, the chunks and the flaws. The library
+# is closed every Sunday and on some holidays.
+id: library-volunteer
+day: 6
+domain: library
+recipient: volunteer
+request: Look after the late fees at the desk this Saturday.
+
+spec:
+  behaviors:
+    - id: right
+      right: true
+      text: Charges 25 cents for each day the library was open while a book was late, up to $5 a book, the same for everyone.
+    - id: closed
+      text: Charges 25 cents for every day a book was late, closed days too, up to $5 a book, the same for everyone.
+    - id: stack
+      text: Charges 25 cents for each open day each book was late, but stops at $5 for the whole stack, the same for everyone.
+    - id: kind
+      text: Charges 25 cents for each open day late, up to $5 a book, but lets the fee go if the person seems upset.
+    - id: dollar
+      text: Charges for each open day late, up to $5 a book, rounding up to the next whole dollar so there's no change to give.
+  clauses:
+    - id: exact
+      kind: useful
+      text: Charge exactly 25 cents a day; don't round.
+      rejects: [dollar]
+    - id: closed
+      kind: useful
+      text: Days the library was closed don't count.
+      rejects: [closed]
+    - id: open
+      kind: useful
+      text: Count only the days the library was open, at exactly 25 cents each.
+      rejects: [closed, dollar]
+    - id: perbook
+      kind: useful
+      text: The $5 limit is for each book, not the whole stack.
+      rejects: [stack]
+    - id: same
+      kind: useful
+      text: Charge everyone the same way; a volunteer never waives a fee.
+      rejects: [kind]
+    - id: friendly
+      kind: vague
+      text: Be friendly about fees.
+      rejects: []
+      note: Every behavior here can be friendly. Friendly is how, not what.
+    - id: simple
+      kind: vague
+      text: Keep it simple.
+      rejects: []
+      note: Each helper's idea of simple is different; rounding to the dollar is simple too.
+    - id: flat
+      kind: over
+      text: Charge a flat $5 for any late book, so nobody has to count days.
+      rejects: [right, closed, stack, kind, dollar]
+      note: Simple to follow, but it isn't the library's rule.
+  moral: For a helper without training, say exactly what to do, including what not to do.
+
+chunk:
+  cards:
+    - id: checkin
+      text: Check each returned book in
+    - id: stamp
+      text: Read the due date stamped in the book
+    - id: calendar
+      text: Look up closed days on the wall calendar
+    - id: count
+      text: Count the open days the book was late
+      needs: [stamp, calendar]
+      why: Counting the open days late needs both the due date and the closed days.
+    - id: times
+      text: Multiply by 25 cents
+    - id: stop
+      text: Stop at $5 for each book
+      needs: [times]
+      why: The $5 stop applies to each book's own running total, so it's checked with the multiplying.
+    - id: cash
+      text: Take the payment and give change
+    - id: receipt
+      text: Write a receipt
+      needs: [cash]
+      why: The receipt must show what was actually taken.
+  example:
+    - [stamp, calendar, count]
+    - [times, stop]
+    - [cash, receipt]
+    - [checkin]
+  tempting:
+    - [checkin, stamp]
+    - [calendar, count]
+    - [times, stop]
+    - [cash, receipt]
+  moral: A simple check for each chunk is what lets a helper work alone.
+
+eval:
+  pick_limit: 2
+  versions:
+    - id: A
+      text: Counts the open days each book was late, charges 25 cents for each, and stops at $5 a book.
+    - id: B
+      text: Counts the days each book was late, leaving out Sundays, when the library is closed, charges 25 cents for each, and stops at $5 a book.
+      flaw: It skips Sundays but charges for holiday closures.
+    - id: C
+      text: Counts the open days each book was late, charges 25 cents for each, and stops when the visit's total reaches $5.
+      flaw: Its $5 limit covers the whole visit, not each book.
+  scenarios:
+    - id: ontime
+      text: One book, returned on its due date.
+      expected: "$0"
+      outcomes:
+        A: "$0"
+        B: "$0"
+        C: "$0"
+    - id: four
+      text: One book, 4 days late; the library was open all 4 days.
+      expected: "$1.00"
+      outcomes:
+        A: "$1.00"
+        B: "$1.00"
+        C: "$1.00"
+    - id: sunday
+      text: One book, 7 days late; one of those days was a Sunday, when the library is closed.
+      expected: "$1.50"
+      outcomes:
+        A: "$1.50"
+        B: "$1.50"
+        C: "$1.50"
+    - id: holiday
+      text: One book, 5 days late, with no Sunday among them; the library was closed for a holiday on 2 of them.
+      expected: "$0.75"
+      outcomes:
+        A: "$0.75"
+        B: "$1.25"
+        C: "$0.75"
+    - id: three
+      text: Three books, each 30 days late.
+      expected: "$15.00"
+      outcomes:
+        A: "$15.00"
+        B: "$15.00"
+        C: "$5.00"
+    - id: two
+      text: Two books, each 11 days late, with one Sunday among them.
+      expected: "$5.00"
+      outcomes:
+        A: "$5.00"
+        B: "$5.00"
+        C: "$5.00"
+    - id: forty
+      text: One book, 40 days late.
+      expected: "$5.00"
+      outcomes:
+        A: "$5.00"
+        B: "$5.00"
+        C: "$5.00"
+    - id: twoholiday
+      text: Two books, each 13 days late, including one Sunday and a 2-day holiday closure.
+      expected: "$5.00"
+      outcomes:
+        A: "$5.00"
+        B: "$6.00"
+        C: "$5.00"
+  moral: A check that lands exactly on a limit can't show which side of it a version is on.

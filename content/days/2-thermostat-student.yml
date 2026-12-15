@@ -1,0 +1,141 @@
+# Tuesday: the thermostat schedule, handed to a research student. Level 2.
+id: thermostat-student
+day: 2
+domain: thermostat
+recipient: student
+request: Make the heating follow our schedule.
+
+spec:
+  behaviors:
+    - id: right
+      right: true
+      text: "Weekdays: 68° from 6 a.m. to 10 p.m. Weekends: 68° from 8 a.m. to 11 p.m. Otherwise 62°. A manual change lasts until the next scheduled change."
+    - id: everyday
+      text: Uses the weekday times every day of the week. A manual change lasts until the next scheduled change.
+    - id: forever
+      text: Follows the weekday and weekend times, but a manual change stays until someone changes it back.
+    - id: twohours
+      text: Follows the weekday and weekend times, but a manual change lasts exactly 2 hours.
+  clauses:
+    - id: weekend
+      kind: useful
+      text: On Saturdays and Sundays, heat to 68° from 8 a.m. to 11 p.m.
+      rejects: [everyday]
+    - id: resume
+      kind: useful
+      text: After a manual change, go back to the schedule at the next scheduled change.
+      rejects: [forever, twohours]
+    - id: notforever
+      kind: useful
+      text: A manual change must not last forever.
+      rejects: [forever]
+    - id: comfy
+      kind: vague
+      text: Keep the house comfortable.
+      rejects: []
+      note: Every behavior here keeps the house comfortable, by its own lights.
+    - id: sensible
+      kind: vague
+      text: Use sensible times.
+      rejects: []
+      note: A student new to the house can't know which times you think are sensible.
+    - id: maxtwo
+      kind: over
+      text: Hold a manual change for at most 2 hours.
+      rejects: [right, forever]
+      note: The right behavior can hold a change for longer than 2 hours, until the next scheduled change.
+    - id: ignore
+      kind: over
+      text: Ignore manual changes; always follow the schedule.
+      rejects: [right, everyday, forever, twohours]
+      note: It removes the problem by removing the feature.
+  moral: One strong clause can do the work of two weak ones.
+
+chunk:
+  cards:
+    - id: times
+      text: Store the weekday and weekend times
+      needs: [daytype]
+      why: The stored times are only right if each day is classed right; a Sunday with weekday times is the classic slip.
+    - id: daytype
+      text: Tell weekdays from weekends
+    - id: clock
+      text: Keep the clock on local time
+    - id: switch
+      text: Switch the temperature at each scheduled time
+      needs: [clock]
+      why: Switching on time can't be checked unless the clock it reads is right.
+    - id: hold
+      text: Hold a manual change until the next switch
+      needs: [switch]
+      why: A manual change ends at the next scheduled switch, so holding it is checked with the switching.
+    - id: buttons
+      text: Read the up and down buttons
+    - id: display
+      text: Show the target temperature on the screen
+      needs: [buttons]
+      why: The screen must show the new target the moment a button is pressed, so the two are checked together.
+  example:
+    - [times, daytype]
+    - [clock, switch, hold]
+    - [buttons, display]
+  tempting:
+    - [times, daytype, switch]
+    - [clock, hold]
+    - [buttons, display]
+  moral: Small pieces make good milestones, if each one can be checked on its own.
+
+eval:
+  pick_limit: 3
+  versions:
+    - id: A
+      text: Checks whether it's Saturday to pick the weekend times, and uses the weekday times otherwise. A manual change holds until the next scheduled change.
+      flaw: It treats Sunday as a weekday.
+    - id: B
+      text: Picks the weekend times on Saturdays and Sundays and the weekday times otherwise. A manual change holds until the next scheduled change.
+    - id: C
+      text: Looks up each day's times in a table for Monday to Sunday. After a manual change, it goes back to the table at the next change.
+  scenarios:
+    - id: tue7
+      text: Tuesday at 7 a.m., no manual change.
+      expected: "68°"
+      outcomes:
+        A: "68°"
+        B: "68°"
+        C: "68°"
+    - id: sun7
+      text: Sunday at 7 a.m., no manual change.
+      expected: "62°"
+      outcomes:
+        A: "68°"
+        B: "62°"
+        C: "62°"
+    - id: sat7
+      text: Saturday at 7 a.m., no manual change.
+      expected: "62°"
+      outcomes:
+        A: "62°"
+        B: "62°"
+        C: "62°"
+    - id: wed3
+      text: Wednesday at 3 a.m., no manual change.
+      expected: "62°"
+      outcomes:
+        A: "62°"
+        B: "62°"
+        C: "62°"
+    - id: mon9
+      text: Monday at 9 p.m.; someone turned it down to 64° at 8 p.m.
+      expected: "64°"
+      outcomes:
+        A: "64°"
+        B: "64°"
+        C: "64°"
+    - id: sun1030
+      text: Sunday at 10:30 p.m., no manual change.
+      expected: "68°"
+      outcomes:
+        A: "62°"
+        B: "68°"
+        C: "68°"
+  moral: Test the case that is easy to forget, not the one everyone remembers.
