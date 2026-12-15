@@ -280,6 +280,21 @@
     });
   }
 
+  // After any finished round: a quiet way to send feedback without finishing the whole set.
+  // The panel opens with "About handoff N, Round: " in its comment box, so each note says which round it is about.
+  function feedbackRow(p) {
+    const open = () => {
+      window.FablesLab.feedback({ games: [{ id: GAME_ID, names: ['HandoffFables', 'DelegateFables', 'BriefFables'] }], game: GAME_ID });
+      const box = document.querySelector('.fables-lab-sheet textarea[aria-label="Anything else?"]');
+      if (box && !box.value) {
+        box.value = `About handoff ${p.day} (${p.heading}), ${ROUND_NAMES[p.kind]}: `;
+        box.dispatchEvent(new Event('input'));
+      }
+    };
+    return el('p', { class: 'hf-feedback' }, 'Thoughts on this round? ',
+      el('button', { type: 'button', class: 'fables-button secondary', onclick: open }, 'Give feedback'));
+  }
+
   Fables.start({
     game: {
       id: GAME_ID, // stable: storage keys use it; never change it
@@ -323,8 +338,8 @@
         <p>Each round starts fresh from the right spec, so one mistake never spoils the day. Every
         round is in <strong>Unlimited</strong> too, to practice one skill at a time.</p>
         <p>This is a <strong>Fables Lab</strong> experiment: a first try at a new game idea. Its
-        puzzles may change or reset. When you finish, <strong>Give feedback</strong> helps you write
-        a note to the person who invited you.</p>`,
+        puzzles may change or reset. After any round, or when you finish, <strong>Give feedback</strong>
+        helps you write a note to the person who invited you.</p>`,
       about: `
         <h2>Learn to direct work</h2>
         <p>More and more work is done by someone else: an AI tool, a teammate, a contractor. The
@@ -350,6 +365,7 @@
       if (p.kind === 'spec') renderSpec(p, area, play);
       else if (p.kind === 'chunk') renderChunk(p, area, play);
       else renderEval(p, area, play);
+      if (play.done && window.FablesLab) area.append(feedbackRow(p));
       scrollSteps();
     },
 
