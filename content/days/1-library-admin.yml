@@ -1,0 +1,123 @@
+# Monday: library late fees, handed to an admin. Level 1: the spec's own sample.
+id: library-admin
+day: 1
+domain: library
+recipient: admin
+request: Charge people for late books.
+
+spec:
+  behaviors:
+    - id: right
+      right: true
+      text: Charges 25 cents for each day a book is late, skips days the library was closed, and stops at $5 for that book.
+    - id: closed
+      text: Charges 25 cents for every day a book is late, closed days included, and stops at $5 a book.
+    - id: visit
+      text: Charges 25 cents a day for each late book, skips closed days, but stops at $5 for the whole checkout.
+    - id: early
+      text: Starts charging 25 cents a day the day after checkout, skips closed days, and stops at $5 a book.
+  clauses:
+    - id: due
+      kind: useful
+      text: Books are due 14 days after checkout; fees start only after that.
+      rejects: [early]
+    - id: closed
+      kind: useful
+      text: Don't charge for days the library is closed.
+      rejects: [closed]
+    - id: cap
+      kind: useful
+      text: The $5 cap is for each book, not for the whole checkout.
+      rejects: [visit]
+    - id: judgment
+      kind: vague
+      text: Use good judgment about fees.
+      rejects: []
+      note: An admin can't act on "good judgment" without knowing yours. It rules nothing out.
+    - id: daily
+      kind: vague
+      text: Charge a small daily fee.
+      rejects: []
+      note: Every behavior here already charges a small daily fee.
+    - id: month
+      kind: over
+      text: Don't charge anything until a book is a month late.
+      rejects: [right, closed, visit, early]
+      note: It rules out every wrong behavior, and the right one with them.
+  moral: Each clause in a spec should rule something out.
+
+chunk:
+  cards:
+    - id: due
+      text: Set each book's due date at checkout
+    - id: calendar
+      text: Keep the closure calendar
+    - id: count
+      text: Count the chargeable late days
+      needs: [due, calendar]
+      why: Which late days are chargeable depends on both the due date and the days the library was closed.
+    - id: fee
+      text: Work out each book's fee
+    - id: cap
+      text: Apply the $5 cap to each book
+      needs: [fee]
+      why: The cap applies to each book's own fee, so it can't be checked apart from how that fee is worked out.
+    - id: pay
+      text: Take payment at the desk
+  example:
+    - [due, calendar, count]
+    - [fee, cap]
+    - [pay]
+  tempting:
+    - [due, pay]
+    - [calendar, count]
+    - [fee, cap]
+  moral: Keep together the pieces that share a rule; hand off the rest.
+
+eval:
+  pick_limit: 3
+  versions:
+    - id: A
+      text: Counts the days each book is late, skips days the library was closed, charges 25 cents for each, and stops at $5 a book.
+    - id: B
+      text: Counts every day since the due date, charges 25 cents for each, and stops at $5 a book.
+      flaw: It charges for days the library was closed.
+    - id: C
+      text: Uses the closure calendar to find the open days a book was overdue, charges 25 cents for each, and caps each book at $5.
+  scenarios:
+    - id: three
+      text: One book, 3 days late; the library was open all 3 days.
+      expected: "$0.75"
+      outcomes:
+        A: "$0.75"
+        B: "$0.75"
+        C: "$0.75"
+    - id: holiday
+      text: One book, 5 days late; the library was closed for a holiday weekend on 3 of them.
+      expected: "$0.50"
+      outcomes:
+        A: "$0.50"
+        B: "$1.25"
+        C: "$0.50"
+    - id: ontime
+      text: One book, returned on time.
+      expected: "$0"
+      outcomes:
+        A: "$0"
+        B: "$0"
+        C: "$0"
+    - id: forty
+      text: One book, 40 days late.
+      expected: "$5"
+      outcomes:
+        A: "$5"
+        B: "$5"
+        C: "$5"
+    - id: stack
+      text: Three books, each 30 days late.
+      expected: "$15"
+      outcomes:
+        A: "$15"
+        B: "$15"
+        C: "$15"
+  moral: A good check goes straight to the edge case a version might get wrong.

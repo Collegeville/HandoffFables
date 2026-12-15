@@ -1,0 +1,52 @@
+# Who the work is handed to. One a day, Monday to Sunday (Mike's starter spec, 2026-12-10).
+# need: the one line shown on every round. chunk_max: the most cards one chunk may hold for this
+# recipient, and chunk_why: the reason, shown in the Chunk round.
+
+- id: admin
+  name: an admin
+  title: Admin
+  need: Knows the office but not your intent; state the goal and the judgment calls.
+  chunk_max: 4
+  chunk_why: An admin can take a fair-sized piece, as long as its goal is clear.
+
+- id: student
+  name: a research student
+  title: Research student
+  need: Needs the goal plus room to learn; set milestones and check-ins.
+  chunk_max: 3
+  chunk_why: Small pieces make natural milestones to check in on.
+
+- id: agent
+  name: an AI agent
+  title: AI agent
+  need: Takes you literally; spell out edge cases and how results are checked.
+  chunk_max: 2
+  chunk_why: An AI agent does best with small pieces, each checked before the next.
+
+- id: contractor
+  name: a contractor
+  title: Contractor or vendor
+  need: Skilled but outside the organization; be explicit about scope and acceptance.
+  chunk_max: 4
+  chunk_why: A contractor can take a big piece, if its scope and acceptance test are clear.
+
+- id: peer
+  name: a peer colleague
+  title: Peer colleague
+  need: An equal who may push back; explain the why.
+  chunk_max: 4
+  chunk_why: A colleague can take a big piece, and will want to know why it's shaped that way.
+
+- id: volunteer
+  name: a volunteer
+  title: Family member or volunteer
+  need: Willing but untrained; plain language and simple checks.
+  chunk_max: 3
+  chunk_why: Small pieces with simple checks keep an untrained helper on track.
+
+- id: future-self
+  name: your future self
+  title: Future self
+  need: Notes to pick the task up months later; capture context and decisions.
+  chunk_max: 3
+  chunk_why: Months from now, small pieces are easier to pick back up one at a time.

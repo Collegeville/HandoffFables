@@ -1,0 +1,160 @@
+# Thursday: splitting a restaurant bill, handed to a contractor. Level 4: scope and acceptance.
+# Every amount is food x 1.28 (8% tax plus a 20% tip, both on the food), rounded to the cent.
+id: restaurant-contractor
+day: 4
+domain: restaurant
+recipient: contractor
+request: Split the bill fairly.
+
+spec:
+  behaviors:
+    - id: right
+      right: true
+      text: Each person pays for their own dishes and an even share of the dishes they shared, plus 8% tax and a 20% tip worked out on that food. It shows each amount.
+    - id: even
+      text: Divides the whole bill, tax and tip evenly among everyone at the table. It shows each amount.
+    - id: sharedall
+      text: Each person pays for their own dishes, and every shared dish is split among everyone at the table, plus tax and tip on that food. It shows each amount.
+    - id: aftertax
+      text: Each person pays for their own dishes and their share of shared ones, plus 8% tax, then a 20% tip on the food and tax together. It shows each amount.
+    - id: charges
+      text: Each person pays for their own dishes and an even share of the dishes they shared, plus 8% tax and a 20% tip on that food, and it charges each person's card.
+  clauses:
+    - id: own
+      kind: useful
+      text: Each person pays for what they ordered.
+      rejects: [even]
+    - id: sharers
+      kind: useful
+      text: Split a shared dish only among the people who shared it.
+      rejects: [sharedall]
+    - id: dishes
+      kind: useful
+      text: Each person pays for their own dishes and a share of only the dishes they shared.
+      rejects: [even, sharedall]
+    - id: pretax
+      kind: useful
+      text: Work out the tip on the food before tax.
+      rejects: [aftertax]
+    - id: scope
+      kind: useful
+      text: "The job is the split only: show each person's amount. Taking payment is out of scope."
+      rejects: [charges]
+    - id: fair
+      kind: vague
+      text: Make the split fair to everyone.
+      rejects: []
+      note: Each of these behaviors is fair by someone's idea of fair.
+    - id: pro
+      kind: vague
+      text: Do a professional job.
+      rejects: []
+      note: A contractor will always believe they did. Say what you'll accept instead.
+    - id: eventip
+      kind: over
+      text: Split the tip evenly among everyone, whatever they ordered.
+      rejects: [right, sharedall, aftertax, charges]
+      note: It rules out three wrong behaviors, and the right one too.
+  moral: For someone outside the team, say what's in scope and what's out.
+
+chunk:
+  cards:
+    - id: items
+      text: Read the dishes off the bill
+    - id: who
+      text: Record who ordered or shared each dish
+      needs: [items]
+      why: Who had a dish can only be recorded against the dishes as they were read off the bill.
+    - id: split
+      text: Split each shared dish among its sharers
+      needs: [who]
+      why: Splitting a shared dish depends on exactly who shared it.
+    - id: food
+      text: Add up each person's food
+      needs: [split]
+      why: Each person's food includes their shares of shared dishes, so it's checked with the splitting.
+    - id: base
+      text: Look up the tax and tip rates
+    - id: extras
+      text: Add tax and tip in proportion to food
+      needs: [base]
+      why: Adding tax and tip can only be checked against the agreed rates, including the 20% tip at every party size.
+    - id: round
+      text: Round each amount to the cent
+    - id: total
+      text: Check the amounts add up to the bill
+      needs: [round]
+      why: Rounding can leave the total a cent off, so the add-up check has to know how rounding was done.
+  example:
+    - [items, who, split, food]
+    - [base, extras]
+    - [round, total]
+  tempting:
+    - [items, who]
+    - [split, food]
+    - [base, extras]
+    - [round, total]
+  moral: Chunks can be big for a skilled hand, as long as nothing they need sits in another chunk.
+
+eval:
+  pick_limit: 3
+  versions:
+    - id: A
+      text: Adds up each person's own dishes and their share of the dishes they shared, then adds 8% tax and a 20% tip on that food.
+    - id: B
+      text: Works out each person's food the same way, then adds tax and tip, using the contractor's usual rule for parties of six or more.
+      flaw: For six or more people it tips 18%, the contractor's house rule, not the 20% asked for.
+    - id: C
+      text: Adds up each person's own dishes, splits every shared dish across everyone at the table, then adds 8% tax and a 20% tip on that food.
+      flaw: People who had none of a shared dish still pay for part of it.
+  scenarios:
+    - id: pair
+      text: Two people, nothing shared. What does Ana, with $10 of food, pay?
+      expected: "$12.80"
+      outcomes:
+        A: "$12.80"
+        B: "$12.80"
+        C: "$12.80"
+    - id: dip
+      text: Ana and Ben share a $12 dip; Cy has only a $14 salad. What does Cy pay?
+      expected: "$17.92"
+      outcomes:
+        A: "$17.92"
+        B: "$17.92"
+        C: "$23.04"
+    - id: six
+      text: Six friends, nothing shared. What does Ana, with $20 of food, pay?
+      expected: "$25.60"
+      outcomes:
+        A: "$25.60"
+        B: "$25.20"
+        C: "$25.60"
+    - id: platter
+      text: Eight people share one $40 platter and order nothing else. What does each pay?
+      expected: "$6.40"
+      outcomes:
+        A: "$6.40"
+        B: "$6.30"
+        C: "$6.40"
+    - id: starter
+      text: Four people. Ana and Ben share a $10 starter, and Ana has a $15 main. What does Ana pay?
+      expected: "$25.60"
+      outcomes:
+        A: "$25.60"
+        B: "$25.60"
+        C: "$22.40"
+    - id: pizza
+      text: Five people. Three share a $30 pizza; Ana, who had none, has a $10 soup. What does Ana pay?
+      expected: "$12.80"
+      outcomes:
+        A: "$12.80"
+        B: "$12.80"
+        C: "$20.48"
+    - id: alone
+      text: One person dining alone, with $25 of food. What do they pay?
+      expected: "$32.00"
+      outcomes:
+        A: "$32.00"
+        B: "$32.00"
+        C: "$32.00"
+  moral: Each flaw hides in its own corner; one check per corner.

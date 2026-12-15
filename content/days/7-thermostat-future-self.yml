@@ -1,0 +1,173 @@
+# Sunday capstone: the thermostat schedule again, as notes for your future self. Everything from the
+# week at once: five behaviors, ten cards, and one scenario that catches both flaws. The system was
+# set up in January, so its own clock and local time agree in winter and differ by an hour in summer.
+id: thermostat-future-self
+day: 7
+domain: thermostat
+recipient: future-self
+request: Write down how the heating schedule should work, so it can be fixed next year.
+
+spec:
+  behaviors:
+    - id: right
+      right: true
+      text: "Weekdays: 68° from 6 a.m. to 10 p.m. Weekends: 68° from 8 a.m. to 11 p.m. Otherwise 62°, all on local clock time. A manual change lasts until the next scheduled change."
+    - id: everyday
+      text: Uses the weekday times every day of the week, on local clock time. A manual change lasts until the next scheduled change.
+    - id: forever
+      text: Follows the weekday and weekend times on local clock time, but a manual change stays until someone changes it back.
+    - id: clock
+      text: Follows the weekday and weekend times by its own clock, which never changes for daylight saving, so for half the year it runs an hour off. A manual change lasts until the next scheduled change.
+    - id: nextday
+      text: Follows the weekday and weekend times on local clock time, but a manual change lasts until the same time the next day.
+  clauses:
+    - id: weekend
+      kind: useful
+      text: On Saturdays and Sundays, heat to 68° from 8 a.m. to 11 p.m.
+      rejects: [everyday]
+    - id: local
+      kind: useful
+      text: All times are local clock times, before and after daylight saving changes.
+      rejects: [clock]
+    - id: aswritten
+      kind: useful
+      text: "Times are local clock times, every day as written: weekdays 6 a.m. to 10 p.m., weekends 8 a.m. to 11 p.m."
+      rejects: [everyday, clock]
+    - id: resume
+      kind: useful
+      text: A manual change holds only until the next scheduled change.
+      rejects: [forever, nextday]
+    - id: notforever
+      kind: useful
+      text: A manual change must not last forever.
+      rejects: [forever]
+    - id: why
+      kind: vague
+      text: Note down why we chose these times.
+      rejects: []
+      note: Good context for later, but it doesn't say what the system should do.
+    - id: lastyear
+      kind: vague
+      text: Keep it the way we set it up last winter.
+      rejects: []
+      note: Months from now, nobody will remember exactly how that was.
+    - id: nomanual
+      kind: over
+      text: Turn off manual changes; they caused trouble last year.
+      rejects: [right, everyday, forever, clock, nextday]
+      note: A decision like that changes the system itself. It rules out the right behavior.
+  moral: Notes for later should pin down the behavior, not just the memory of it.
+
+chunk:
+  cards:
+    - id: times
+      text: Store the weekday and weekend times
+      needs: [daytype]
+      why: The stored times are only right if each day is classed right; a Sunday with weekday times is the classic slip.
+    - id: daytype
+      text: Tell weekdays from weekends
+    - id: clock
+      text: Keep the clock on local time
+    - id: switch
+      text: Switch the temperature at each scheduled time
+      needs: [clock]
+      why: Switching on time can't be checked unless the clock it reads is right.
+    - id: hold
+      text: Hold a manual change until the next switch
+      needs: [switch]
+      why: A manual change ends at the next scheduled switch, so holding it is checked with the switching.
+    - id: buttons
+      text: Read the up and down buttons
+    - id: display
+      text: Show the target temperature on the screen
+      needs: [buttons]
+      why: The screen must show the new target the moment a button is pressed, so the two are checked together.
+    - id: log
+      text: Keep a log of button presses
+      needs: [buttons]
+      why: The log records exactly what the buttons did, so it's checked with reading them.
+    - id: decisions
+      text: Write down why these times were chosen
+    - id: rechecks
+      text: List the checks to rerun after any change
+  example:
+    - [times, daytype, decisions]
+    - [clock, switch, hold]
+    - [buttons, display, log]
+    - [rechecks]
+  tempting:
+    - [times, daytype, decisions]
+    - [clock, switch, hold]
+    - [buttons, display]
+    - [log, rechecks]
+  moral: Leave yourself pieces you can pick up one at a time.
+
+eval:
+  pick_limit: 2
+  versions:
+    - id: A
+      text: Runs the weekday and weekend times on its own clock, set once when it was installed in January. A manual change holds until the next scheduled change.
+      flaw: Its clock never changes for daylight saving, so in summer everything happens an hour late.
+    - id: B
+      text: Runs the weekday and weekend times on local clock time. A manual change is kept for a full day, then the schedule takes over again.
+      flaw: A manual change lasts 24 hours instead of ending at the next scheduled change.
+    - id: C
+      text: Runs the weekday and weekend times on local clock time all year, and drops a manual change at the next scheduled change.
+  scenarios:
+    - id: jan7
+      text: A Tuesday in January at 7 a.m., no manual change.
+      expected: "68°"
+      outcomes:
+        A: "68°"
+        B: "68°"
+        C: "68°"
+    - id: jul630
+      text: A Tuesday in July at 6:30 a.m., no manual change.
+      expected: "68°"
+      outcomes:
+        A: "62°"
+        B: "68°"
+        C: "68°"
+    - id: satjan9
+      text: A Saturday in January at 9 a.m., no manual change.
+      expected: "68°"
+      outcomes:
+        A: "68°"
+        B: "68°"
+        C: "68°"
+    - id: jan11
+      text: A Monday in January, turned down to 64° at 8 p.m. What is it at 11 p.m.?
+      expected: "62°"
+      outcomes:
+        A: "62°"
+        B: "64°"
+        C: "62°"
+    - id: jul1030
+      text: A Thursday in July, turned up to 70° at 9:30 p.m. What is it at 10:30 p.m.?
+      expected: "62°"
+      outcomes:
+        A: "70°"
+        B: "70°"
+        C: "62°"
+    - id: sunjul
+      text: A Sunday in July at 10:30 p.m., no manual change.
+      expected: "68°"
+      outcomes:
+        A: "68°"
+        B: "68°"
+        C: "68°"
+    - id: jan3
+      text: A Wednesday in January at 3 a.m., no manual change.
+      expected: "62°"
+      outcomes:
+        A: "62°"
+        B: "62°"
+        C: "62°"
+    - id: frijul
+      text: A Friday in July at 10:30 p.m., no manual change.
+      expected: "62°"
+      outcomes:
+        A: "68°"
+        B: "62°"
+        C: "62°"
+  moral: The best check sits where two flaws meet.

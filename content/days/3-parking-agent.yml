@@ -1,0 +1,146 @@
+# Wednesday: parking garage rates, handed to an AI agent. Level 3: the agent takes every word
+# literally, so the edge cases (60 minutes, a part of an hour, overnight) carry the round.
+id: parking-agent
+day: 3
+domain: parking
+recipient: agent
+request: Work out what each car owes when it leaves.
+
+spec:
+  behaviors:
+    - id: right
+      right: true
+      text: Free for the first 60 minutes, then $3 for each started hour, up to $20. A car still parked at 3 a.m. pays a flat $25.
+    - id: full
+      text: Free for the first 60 minutes, then $3 for each full hour, up to $20. A car still parked at 3 a.m. pays a flat $25.
+    - id: nofree
+      text: $3 for each started hour from the moment the car enters, up to $20. A car still parked at 3 a.m. pays a flat $25.
+    - id: capall
+      text: Free for the first 60 minutes, then $3 for each started hour, and never more than $20, even overnight.
+  clauses:
+    - id: started
+      kind: useful
+      text: Charge for every started hour after the first, not just full hours.
+      rejects: [full]
+    - id: free
+      kind: useful
+      text: The first 60 minutes are free.
+      rejects: [nofree]
+    - id: both
+      kind: useful
+      text: After the first 60 free minutes, charge $3 for each started hour.
+      rejects: [full, nofree]
+    - id: overnight
+      kind: useful
+      text: A car still parked at 3 a.m. pays a flat $25, even though that's more than $20.
+      rejects: [capall]
+    - id: round
+      kind: vague
+      text: Round in a sensible way.
+      rejects: []
+      note: An AI agent can't guess which rounding you think is sensible, so it rules nothing out.
+    - id: sign
+      kind: vague
+      text: Charge what the sign at the entrance says.
+      rejects: []
+      note: The agent can't see the sign. Put the rule itself in the spec.
+    - id: never20
+      kind: over
+      text: Never charge more than $20.
+      rejects: [right, full, nofree]
+      note: Read literally, it forbids the $25 overnight charge the right behavior makes.
+  moral: Write for a reader who takes every word literally, because one will.
+
+chunk:
+  cards:
+    - id: entry
+      text: Record when each car enters
+    - id: ticket
+      text: Print the entry time on the ticket
+      needs: [entry]
+      why: The ticket must show exactly the time that will be charged from.
+    - id: minutes
+      text: Work out the minutes parked
+    - id: hours
+      text: Turn minutes into started hours
+      needs: [minutes]
+      why: The edge case, 60 minutes against 61, can only be checked with how the minutes were counted.
+    - id: price
+      text: Price each started hour at $3
+    - id: cap
+      text: Stop the hourly price at $20
+      needs: [price]
+      why: The $20 stop applies to the hourly price, so it's checked with the pricing.
+    - id: night
+      text: Spot cars still parked at 3 a.m.
+    - id: flat
+      text: Charge the flat $25 in place of the hourly price
+      needs: [night]
+      why: The flat charge applies exactly when a car is spotted overnight, so the two are checked together.
+  example:
+    - [entry, ticket]
+    - [minutes, hours]
+    - [price, cap]
+    - [night, flat]
+  tempting:
+    - [entry, minutes]
+    - [ticket, hours]
+    - [price, cap]
+    - [night, flat]
+  moral: For an AI agent, small pieces with their own checks beat one big request.
+
+eval:
+  pick_limit: 3
+  versions:
+    - id: A
+      text: Takes the minutes parked, subtracts the free 60, divides by 60 and drops any remainder, and charges $3 for each hour, up to $20. A car still in at 3 a.m. pays $25.
+      flaw: It charges only for full hours, so a part of an hour is free.
+    - id: B
+      text: Free up to 60 minutes. After that, $3 for every hour or part of an hour beyond the first, at most $20. A car still parked at 3 a.m. pays $25.
+    - id: C
+      text: Free up to 60 minutes, then $3 for each started hour. Overnight cars pay $25. Finally it makes sure no charge is over $20.
+      flaw: Its last step cuts the $25 overnight charge to $20.
+  scenarios:
+    - id: short
+      text: In at 9:00 a.m., out at 9:45 a.m.
+      expected: "$0"
+      outcomes:
+        A: "$0"
+        B: "$0"
+        C: "$0"
+    - id: twohalf
+      text: In at 9:00 a.m., out at 11:30 a.m.
+      expected: "$6"
+      outcomes:
+        A: "$3"
+        B: "$6"
+        C: "$6"
+    - id: workday
+      text: In at 9:00 a.m., out at 6:00 p.m.
+      expected: "$20"
+      outcomes:
+        A: "$20"
+        B: "$20"
+        C: "$20"
+    - id: night
+      text: In at 8:00 p.m., out at 7:00 a.m. the next day.
+      expected: "$25"
+      outcomes:
+        A: "$25"
+        B: "$25"
+        C: "$20"
+    - id: two
+      text: In at 9:00 a.m., out at 11:00 a.m.
+      expected: "$3"
+      outcomes:
+        A: "$3"
+        B: "$3"
+        C: "$3"
+    - id: sixtyone
+      text: In at 9:00 a.m., out at 10:01 a.m.
+      expected: "$3"
+      outcomes:
+        A: "$0"
+        B: "$3"
+        C: "$3"
+  moral: Whole numbers hide rounding mistakes; test the minute just past the line.
