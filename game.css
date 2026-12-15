@@ -98,3 +98,6 @@
 .hf-row { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; }
 .hf-expect { font-weight: 700; }
 .hf-out.off { color: var(--lost); font-weight: 700; }
+
+/* Give feedback after a finished round: quiet, below the round. */
+.hf-feedback { margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 0.9rem; }
