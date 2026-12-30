@@ -2,7 +2,7 @@
 
 > **Fables Lab experiment.** A first try at a new game idea, with just a few puzzles. It may change, move or disappear, and progress may reset. Working names: HandoffFables, DelegateFables, BriefFables; the name is picked later. See [Fables Lab](https://collegeville.github.io/lab/).
 
-Learn to direct work: write a clear spec, break the work into chunks, and check the result, whether the work goes to an AI tool or to a person. Play it at https://collegeville.github.io/HandoffFables/ once it is published. Part of the Fables family, built on [FablesCore](https://github.com/Collegeville/FablesCore), from Mike's starter spec of 2026-12-10.
+Learn to direct work: write a clear spec, break the work into chunks, and check the result, whether the work goes to an AI tool or to a person. Play it at https://collegeville.github.io/HandoffFables/. Part of the Fables family, built on [FablesCore](https://github.com/Collegeville/FablesCore), from Mike's starter spec of 2026-12-10.
 
 > **Spoiler notice:** the puzzles and their answers are open content, and you're welcome to browse them. Reading ahead will spoil your own fun, so play first: [play HandoffFables](https://collegeville.github.io/HandoffFables/).
 
@@ -42,7 +42,7 @@ The puzzles are data, not code: `content/` (see [content/README.md](content/READ
 
 ## Trying it (GitHub Desktop)
 
-1. In GitHub Desktop, choose the **HandoffFables** repository, **Fetch origin**, and choose the branch you were told (for the first version, `first-version`).
+1. In GitHub Desktop, choose the **HandoffFables** repository, **Fetch origin**, and choose **main**, or the branch you were told.
 2. Choose **Repository > Show in Finder** and double-click **`index.html`**. It plays from the file, with its own progress.
 3. To start the set over, finish it and choose **Play again**.
 
